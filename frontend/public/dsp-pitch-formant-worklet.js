@@ -5,8 +5,8 @@
 class DspFemaleVoiceProcessor extends AudioWorkletProcessor {
   static get parameterDescriptors() {
     return [
-      { name: 'pitchSemitones', defaultValue: 4.8, minValue: 0, maxValue: 8 },
-      { name: 'formantShift', defaultValue: 1.17, minValue: 0.9, maxValue: 1.35 },
+      { name: 'pitchSemitones', defaultValue: 7.5, minValue: 0, maxValue: 12 },
+      { name: 'formantShift', defaultValue: 1.28, minValue: 0.9, maxValue: 1.5 },
       { name: 'enabled', defaultValue: 1, minValue: 0, maxValue: 1 },
     ];
   }
