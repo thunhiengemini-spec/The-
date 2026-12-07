@@ -1,4 +1,5 @@
 import { WebSocketServer, WebSocket } from 'ws';
+import { handleGeminiRelay } from '../ai-voice/geminiRelay.js';
 import { query, queryOne } from '../db/pool.js';
 import { authenticateToken } from '../middleware/auth.js';
 
@@ -46,7 +47,8 @@ export function attachWebSocketHub(httpServer) {
       const convPrefix = '/ws/conversations/';
       const convIdRaw = pathname.startsWith(convPrefix) ? pathname.slice(convPrefix.length) : '';
       const convMatch = convIdRaw && !convIdRaw.includes('/') ? [pathname, convIdRaw] : null;
-      if (!isPresence && !convMatch) {
+      const isGeminiVoice = pathname === '/ws/gemini-voice';
+      if (!isPresence && !convMatch && !isGeminiVoice) {
         socket.write('HTTP/1.1 404 Not Found\r\n\r\n');
         socket.destroy();
         return;
@@ -56,6 +58,19 @@ export function attachWebSocketHub(httpServer) {
       if (!auth || !auth.user) {
         socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n');
         socket.destroy();
+        return;
+      }
+
+      if (isGeminiVoice) {
+        if (!auth.user.canUseAiVoice) {
+          socket.write('HTTP/1.1 403 Forbidden\r\n\r\n');
+          socket.destroy();
+          return;
+        }
+        const voice = url.searchParams.get('voice') || '';
+        wss.handleUpgrade(req, socket, head, (ws) => {
+          handleGeminiRelay(ws, voice);
+        });
         return;
       }
 

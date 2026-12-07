@@ -4,13 +4,23 @@
  */
 import { api } from '../services/api.js';
 
-export async function createAuthorizedAiVoiceAdapter(user, mode = 'call', callId = null) {
+export async function createAuthorizedAiVoiceAdapter(user, mode = 'call', callId = null, engine = 'local') {
   if (!user || !user.canUseAiVoice) {
     throw new Error('Tài khoản của bạn không có quyền sử dụng tính năng AI Voice.');
   }
-  const session = await api.authorizeAiVoiceSession({ mode, callId, enabled: true });
+  const session = await api.authorizeAiVoiceSession({
+    mode,
+    callId,
+    enabled: true,
+    adapter: engine === 'gemini' ? 'google-gemini-live' : 'local-dsp',
+  });
   if (!session.authorized) {
     throw new Error('Máy chủ từ chối kích hoạt phiên AI Voice.');
+  }
+
+  if (engine === 'gemini') {
+    const { GeminiRelayAdapter } = await import('./gemini-relay-adapter.js');
+    return new GeminiRelayAdapter();
   }
 
   const { LocalDspVoiceAdapter } = await import('./local-dsp-adapter.js');
