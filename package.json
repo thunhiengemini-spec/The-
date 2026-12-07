@@ -1,0 +1,29 @@
+{
+  "name": "ai-connect-v1-railway",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "description": "AI Connect V1 (Railway Edition) — Ứng dụng liên lạc thời gian thực Node.js + PostgreSQL + WebSocket + LiveKit + Local DSP AI Voice",
+  "workspaces": [
+    "server",
+    "frontend",
+    "google_voice_conversion_test",
+    "tests"
+  ],
+  "scripts": {
+    "dev:server": "npm --workspace=server run dev",
+    "dev:frontend": "npm --workspace=frontend run dev",
+    "build:frontend": "npm --workspace=frontend run build",
+    "build": "npm run build:frontend",
+    "start": "node server/src/index.js",
+    "db:migrate": "node server/src/db/migrate.js",
+    "db:seed": "node server/src/db/seed.js",
+    "test:unit": "npm --workspace=tests run test:unit",
+    "test:integration": "npm --workspace=tests run test:integration",
+    "test": "npm run test:unit",
+    "voice-test:google": "npm --workspace=google_voice_conversion_test run start"
+  }
+}

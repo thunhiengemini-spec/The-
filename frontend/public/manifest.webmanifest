@@ -1,0 +1,10 @@
+{
+  "name": "AI Connect",
+  "short_name": "AI Connect",
+  "description": "Ứng dụng liên lạc nhắn tin và gọi thoại thời gian thực",
+  "lang": "vi",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0068ff"
+}

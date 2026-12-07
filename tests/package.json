@@ -1,0 +1,10 @@
+{
+  "name": "@ai-connect/tests",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test:unit": "node --test ./unit/*.test.mjs",
+    "test:integration": "node --test ./integration/*.test.mjs"
+  }
+}

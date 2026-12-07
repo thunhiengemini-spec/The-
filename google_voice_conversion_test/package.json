@@ -1,0 +1,14 @@
+{
+  "name": "google_voice_conversion_test",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Module kiểm thử độc lập chuyển giọng nam sang nữ tiếng Việt qua Google Gemini Live API",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "ws": "^8.18.0"
+  }
+}

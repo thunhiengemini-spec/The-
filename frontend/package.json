@@ -1,0 +1,17 @@
+{
+  "name": "@ai-connect/frontend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --port 4173"
+  },
+  "dependencies": {
+    "livekit-client": "^2.9.1"
+  },
+  "devDependencies": {
+    "vite": "^6.1.0"
+  }
+}

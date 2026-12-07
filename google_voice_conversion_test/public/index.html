@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Connect — Kiểm thử Google Gemini Live Tiếng Việt</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 820px; margin: 24px auto; padding: 0 16px; background: #0f172a; color: #e2e8f0; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+    button, select { padding: 10px 14px; border-radius: 8px; border: 1px solid #475569; cursor: pointer; }
+    pre { background: #020617; padding: 12px; border-radius: 8px; white-space: pre-wrap; min-height: 64px; }
+  </style>
+</head>
+<body>
+  <h1>Kiểm thử Google Gemini Live (Âm thanh tiếng Việt)</h1>
+  <div class="card">
+    <select id="voiceSelect"><option value="Aoede">Aoede (Nữ)</option><option value="Kore">Kore (Nữ)</option><option value="Leda">Leda (Nữ)</option><option value="Zephyr">Zephyr (Nữ)</option></select>
+    <button id="btnStart">Bắt đầu</button>
+    <button id="btnEndTurn" disabled>Chốt lượt nói</button>
+    <button id="btnStop" disabled>Dừng</button>
+    <p id="status">Yêu cầu GEMINI_API_KEY trong tệp .env.</p>
+  </div>
+  <div class="card"><h3>Chỉ số độ trễ</h3><pre id="metrics"></pre></div>
+  <div class="card"><h3>Đầu vào</h3><pre id="inputTranscript"></pre><h3>Đầu ra</h3><pre id="outputTranscript"></pre></div>
+  <script type="module" src="/test-runner.js"></script>
+</body>
+</html>

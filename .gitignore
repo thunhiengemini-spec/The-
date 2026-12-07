@@ -1,0 +1,10 @@
+node_modules/
+frontend/dist/
+uploads/
+.env
+.env.local
+.env.*.local
+*.sqlite
+*.db
+.DS_Store
+AI_CONNECT_V1_RAILWAY.zip
