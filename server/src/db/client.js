@@ -84,7 +84,7 @@ export async function seedDevAccountsIfNeeded() {
     },
     {
       id: 'usr_mod_001',
-      username: 'dieuhanh',
+      username: 'thunhin',
       email: 'mod@aiconnect.local',
       phone: '0900000002',
       pass: 'ModDev!2026',

@@ -132,7 +132,7 @@ async function start() {
 
   if (process.env.SEED_DEV_ACCOUNTS === 'true') {
     const seeded = await seedDevAccountsIfNeeded();
-    if (seeded) console.log('[AI-CONNECT] Đã nạp 4 tài khoản mẫu (admin, dieuhanh, minh_nguyen, lan_tran).');
+    if (seeded) console.log('[AI-CONNECT] Đã nạp 4 tài khoản mẫu (admin, thunhin, minh_nguyen, lan_tran).');
   }
 
   const httpServer = http.createServer(app);

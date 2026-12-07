@@ -66,6 +66,13 @@ export async function runMigrations() {
 }
 
 export async function seedDevAccountsIfNeeded() {
+  // Đổi tên đăng nhập tài khoản điều hành sample: dieuhanh -> thunhin (idempotent)
+  await query(
+    `UPDATE users SET username = 'thunhin', updated_at = NOW()
+     WHERE id = 'usr_mod_001' AND username = 'dieuhanh'
+       AND NOT EXISTS (SELECT 1 FROM users WHERE username = 'thunhin')`
+  );
+
   const existing = await queryOne(`SELECT COUNT(*)::int AS cnt FROM users`);
   if (existing && existing.cnt > 0) return false;
 
@@ -84,7 +91,7 @@ export async function seedDevAccountsIfNeeded() {
     },
     {
       id: 'usr_mod_001',
-      username: 'dieuhanh',
+      username: 'thunhin',
       email: 'mod@aiconnect.local',
       phone: '0900000002',
       pass: 'ModDev!2026',

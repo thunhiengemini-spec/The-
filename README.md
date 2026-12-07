@@ -30,7 +30,7 @@ Tóm tắt 5 bước nhanh:
 
 ## Tài khoản mẫu (khi bật `SEED_DEV_ACCOUNTS=true`)
 - **Admin (có AI Voice + Phòng Thử Giọng + Trang Quản Trị):** `admin` / `AdminDev!2026`
-- **Người điều hành (có AI Voice + Phòng Thử Giọng):** `dieuhanh` / `ModDev!2026`
+- **Người điều hành (có AI Voice + Phòng Thử Giọng):** `thunhin` / `ModDev!2026`
 - **Người dùng thường (KHÔNG có AI Voice):** `minh_nguyen` / `User1Dev!2026` và `lan_tran` / `User2Dev!2026`
 
 *(Hãy đổi mật khẩu ngay sau lần đăng nhập đầu tiên và chuyển `SEED_DEV_ACCOUNTS=false`.)*
