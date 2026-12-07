@@ -27,6 +27,9 @@ export class LocalDspVoiceAdapter {
     await this.ctx.audioWorklet.addModule('/dsp-pitch-formant-worklet.js');
 
     this.sourceNode = this.ctx.createMediaStreamSource(rawMicStream);
+    this.rawAnalyser = this.ctx.createAnalyser();
+    this.rawAnalyser.fftSize = 2048;
+    this.sourceNode.connect(this.rawAnalyser);
 
     this.highpassNode = this.ctx.createBiquadFilter();
     this.highpassNode.type = 'highpass';
@@ -77,6 +80,32 @@ export class LocalDspVoiceAdapter {
     if (enableSpeaker) {
       this.compressorNode.connect(this.ctx.destination);
     }
+  }
+
+  /** Đo cao độ giọng gốc (Hz) bằng tự tương quan; trả null nếu đang im lặng/không rõ. */
+  detectPitchHz() {
+    if (!this.rawAnalyser || !this.ctx) return null;
+    const buf = new Float32Array(this.rawAnalyser.fftSize);
+    this.rawAnalyser.getFloatTimeDomainData(buf);
+    let rms = 0;
+    for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
+    rms = Math.sqrt(rms / buf.length);
+    if (rms < 0.012) return null;
+    const sr = this.ctx.sampleRate;
+    const minLag = Math.floor(sr / 400);
+    const maxLag = Math.floor(sr / 70);
+    let best = 0;
+    let bestLag = -1;
+    const n = buf.length - maxLag;
+    let energy0 = 0;
+    for (let i = 0; i < n; i++) energy0 += buf[i] * buf[i];
+    for (let lag = minLag; lag <= maxLag; lag++) {
+      let sum = 0;
+      for (let i = 0; i < n; i++) sum += buf[i] * buf[i + lag];
+      if (sum > best) { best = sum; bestLag = lag; }
+    }
+    if (bestLag < 0 || best / (energy0 || 1) < 0.45) return null;
+    return sr / bestLag;
   }
 
   getInputLevel() {
