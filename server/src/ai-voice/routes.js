@@ -59,8 +59,8 @@ router.put('/ai-voice/config', requireAuth, requireAiVoiceAccess, async (req, re
 
     const preset = ALLOWED_PRESETS.has(body.voicePreset || '') ? body.voicePreset : 'custom';
     const sanitized = {
-      pitchSemitones: Number(clampNum(body.voiceConfig.pitchSemitones, 0, 8, 4.8).toFixed(2)),
-      formantShift: Number(clampNum(body.voiceConfig.formantShift, 0.9, 1.35, 1.17).toFixed(2)),
+      pitchSemitones: Number(clampNum(body.voiceConfig.pitchSemitones, 0, 12, 7.5).toFixed(2)),
+      formantShift: Number(clampNum(body.voiceConfig.formantShift, 0.9, 1.5, 1.28).toFixed(2)),
       highpassHz: Math.round(clampNum(body.voiceConfig.highpassHz, 80, 320, 170)),
       presenceDb: Number(clampNum(body.voiceConfig.presenceDb, -3, 10, 4.0).toFixed(1)),
     };

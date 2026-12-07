@@ -3,8 +3,8 @@ import { sha256Hex } from '../utils/crypto.js';
 import { clampNum, sendError } from '../utils/response.js';
 
 const DEFAULT_VOICE_CONFIG = {
-  pitchSemitones: 4.8,
-  formantShift: 1.17,
+  pitchSemitones: 7.5,
+  formantShift: 1.28,
   highpassHz: 170,
   presenceDb: 4.0,
 };
@@ -14,8 +14,8 @@ export function parseVoiceConfig(raw) {
   try {
     const parsed = JSON.parse(raw);
     return {
-      pitchSemitones: clampNum(parsed.pitchSemitones, 0, 8, DEFAULT_VOICE_CONFIG.pitchSemitones),
-      formantShift: clampNum(parsed.formantShift, 0.9, 1.35, DEFAULT_VOICE_CONFIG.formantShift),
+      pitchSemitones: clampNum(parsed.pitchSemitones, 0, 12, DEFAULT_VOICE_CONFIG.pitchSemitones),
+      formantShift: clampNum(parsed.formantShift, 0.9, 1.5, DEFAULT_VOICE_CONFIG.formantShift),
       highpassHz: clampNum(parsed.highpassHz, 80, 320, DEFAULT_VOICE_CONFIG.highpassHz),
       presenceDb: clampNum(parsed.presenceDb, -3, 10, DEFAULT_VOICE_CONFIG.presenceDb),
     };

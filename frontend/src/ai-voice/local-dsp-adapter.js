@@ -1,7 +1,7 @@
 export const VOICE_PRESETS = {
-  warm: { label: 'Nữ tự nhiên (Trầm ấm)', pitchSemitones: 4.2, formantShift: 1.13, highpassHz: 155, presenceDb: 3.0 },
-  standard: { label: 'Nữ dịu dàng (Tiêu chuẩn)', pitchSemitones: 4.8, formantShift: 1.17, highpassHz: 170, presenceDb: 4.0 },
-  bright: { label: 'Nữ trong trẻo (Cao)', pitchSemitones: 5.5, formantShift: 1.22, highpassHz: 185, presenceDb: 5.0 },
+  warm: { label: 'Nữ tự nhiên (Trầm ấm)', pitchSemitones: 6.0, formantShift: 1.22, highpassHz: 190, presenceDb: 3.0 },
+  standard: { label: 'Nữ dịu dàng (Tiêu chuẩn)', pitchSemitones: 7.5, formantShift: 1.28, highpassHz: 210, presenceDb: 4.0 },
+  bright: { label: 'Nữ trong trẻo (Cao)', pitchSemitones: 9.0, formantShift: 1.36, highpassHz: 230, presenceDb: 5.0 },
 };
 
 export class LocalDspVoiceAdapter {

@@ -51,11 +51,11 @@ export function renderVoiceStudioModal({ initialPreset = 'standard', initialConf
 
         <div class="slider-row">
           <div class="slider-head"><span>Cao độ (Pitch)</span><span id="lbl-pitch">+${config.pitchSemitones} bán cung</span></div>
-          <input id="sl-pitch" type="range" min="0" max="7.5" step="0.1" value="${config.pitchSemitones}" />
+          <input id="sl-pitch" type="range" min="0" max="12" step="0.1" value="${config.pitchSemitones}" />
         </div>
         <div class="slider-row">
           <div class="slider-head"><span>Độ mảnh / Cộng hưởng họng (Formant)</span><span id="lbl-formant">${config.formantShift}x</span></div>
-          <input id="sl-formant" type="range" min="0.95" max="1.32" step="0.01" value="${config.formantShift}" />
+          <input id="sl-formant" type="range" min="0.95" max="1.5" step="0.01" value="${config.formantShift}" />
         </div>
         <div class="slider-row">
           <div class="slider-head"><span>Cắt âm trầm ồm (High-pass EQ)</span><span id="lbl-hp">${config.highpassHz} Hz</span></div>
