@@ -135,7 +135,7 @@ export async function seedDevAccountsIfNeeded() {
       );
       await client.query(
         `INSERT INTO user_permissions (user_id, can_use_ai_voice, granted_by, granted_at, notes)
-         VALUES ($1, $2, $3, CASE WHEN $2 = 1 THEN NOW() ELSE NULL END, $4)
+         VALUES ($1, $2::smallint, $3, CASE WHEN $2::smallint = 1 THEN NOW() ELSE NULL END, $4)
          ON CONFLICT (user_id) DO NOTHING`,
         [acc.id, acc.ai, acc.ai ? 'usr_admin_001' : null, acc.note]
       );
