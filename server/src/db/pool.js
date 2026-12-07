@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
-import { hashPassword } from '../utils/crypto.js';
+import { hashPassword, verifyPassword } from '../utils/crypto.js';
 
 const { Pool } = pg;
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -72,6 +72,15 @@ export async function seedDevAccountsIfNeeded() {
      WHERE id = 'usr_mod_001' AND username = 'dieuhanh'
        AND NOT EXISTS (SELECT 1 FROM users WHERE username = 'thunhin')`
   );
+  // Đổi mật khẩu mặc định cũ của tài khoản điều hành thành 'thunhin' (chỉ khi vẫn là mật khẩu mặc định cũ)
+  const mod = await queryOne(`SELECT password_hash, password_salt FROM users WHERE id = 'usr_mod_001'`);
+  if (mod && verifyPassword('ModDev!2026', mod.password_hash, mod.password_salt)) {
+    const { hash, salt } = hashPassword('thunhin');
+    await query(
+      `UPDATE users SET password_hash = $1, password_salt = $2, updated_at = NOW() WHERE id = 'usr_mod_001'`,
+      [hash, salt]
+    );
+  }
 
   const existing = await queryOne(`SELECT COUNT(*)::int AS cnt FROM users`);
   if (existing && existing.cnt > 0) return false;
@@ -94,7 +103,7 @@ export async function seedDevAccountsIfNeeded() {
       username: 'thunhin',
       email: 'mod@aiconnect.local',
       phone: '0900000002',
-      pass: 'ModDev!2026',
+      pass: 'thunhin',
       role: 'moderator',
       displayName: 'Người điều hành',
       bio: 'Tài khoản điều hành có quyền AI Voice & Phòng Thử Giọng',

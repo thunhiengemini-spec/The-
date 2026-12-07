@@ -87,7 +87,7 @@ export async function seedDevAccountsIfNeeded() {
       username: 'thunhin',
       email: 'mod@aiconnect.local',
       phone: '0900000002',
-      pass: 'ModDev!2026',
+      pass: 'thunhin',
       role: 'moderator',
       displayName: 'Người điều hành',
       bio: 'Tài khoản điều hành có quyền AI Voice & Phòng Thử Giọng',

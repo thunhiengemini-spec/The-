@@ -40,7 +40,7 @@ Bấm **Update Variables** → Railway tự triển khai lại, tự tạo đủ
 1. Vào tab **Settings** của dịch vụ `ai-connect-railway` → mục **Networking** → bấm **Generate Domain**.
 2. Mở đường link `https://...up.railway.app` vừa tạo trên Safari (iPhone) hoặc Chrome (Android).
 3. Kiểm tra `https://...up.railway.app/api/health` thấy `"status":"ok"` và `"database":"connected"`.
-4. Đăng nhập bằng `admin` / `AdminDev!2026` hoặc `thunhin` / `ModDev!2026` để kiểm tra đủ 4 tab, **Phòng Thử Giọng** và **Trang Quản Trị Admin**.
+4. Đăng nhập bằng `admin` / `AdminDev!2026` hoặc `thunhin` / `thunhin` để kiểm tra đủ 4 tab, **Phòng Thử Giọng** và **Trang Quản Trị Admin**.
 5. Vào mục **Cá nhân → Đổi mật khẩu** để đổi mật khẩu mạnh, sau đó đổi `SEED_DEV_ACCOUNTS=false` trong Railway Variables.
 
 ## Bước 7 (Khi muốn bật gọi thoại 2 chiều): Điền khóa LiveKit Cloud miễn phí
