@@ -52,6 +52,9 @@ export class LocalDspVoiceAdapter {
     this.analyserNode.fftSize = 256;
 
     this.destinationNode = this.ctx.createMediaStreamDestination();
+    // Nối thêm một nhánh im lặng tới loa để trình duyệt (Safari) luôn chạy đồ thị âm thanh khi ghi.
+    this.silentNode = this.ctx.createGain();
+    this.silentNode.gain.value = 0;
 
     this.sourceNode
       .connect(this.highpassNode)
@@ -60,6 +63,7 @@ export class LocalDspVoiceAdapter {
       .connect(this.compressorNode)
       .connect(this.analyserNode)
       .connect(this.destinationNode);
+    this.analyserNode.connect(this.silentNode).connect(this.ctx.destination);
 
     this.applyConfig(this.config);
     return this.destinationNode.stream;

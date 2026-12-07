@@ -1,12 +1,19 @@
 import { api } from '../services/api.js';
 import { LocalDspVoiceAdapter, VOICE_PRESETS } from './local-dsp-adapter.js';
 
+// Chọn định dạng ghi âm mà trình duyệt thực sự hỗ trợ (Safari/iPhone không có webm).
+function pickRecordingMime() {
+  if (typeof MediaRecorder === 'undefined') return '';
+  const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+  return candidates.find((m) => MediaRecorder.isTypeSupported(m)) || '';
+}
+
 /**
  * Phòng Thử Giọng & Tinh Chỉnh Cá Nhân (Voice Studio)
  * Chỉ nạp cho tài khoản Admin / Người điều hành (hoặc tài khoản được cấp quyền).
  * Hỗ trợ 2 chế độ:
  *   1. Ghi thử 5 giây & tự động phát lại bản đã đổi sang giọng nữ (không cần tai nghe, không vọng)
- *   2. Nghe trực tiếp thời gian thực (Live Monitor — khuyên dùng tai nghe)
+ *   2. Nghe trực tiếp thời gian thực (Live Monitor)
  */
 export function renderVoiceStudioModal({ initialPreset = 'standard', initialConfig = VOICE_PRESETS.standard, onSaved }) {
   const modalRoot = document.getElementById('modal-root');
@@ -66,7 +73,7 @@ export function renderVoiceStudioModal({ initialPreset = 'standard', initialConf
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
           <button class="btn btn-primary" id="vs-record-5s">🎙 Ghi thử 5 giây &amp; Nghe lại</button>
-          <button class="btn btn-secondary" id="vs-live-toggle">🎧 Nghe trực tiếp (Tai nghe)</button>
+          <button class="btn btn-secondary" id="vs-live-toggle">🔊 Nghe trực tiếp</button>
         </div>
 
         <div id="vs-playback-wrap" style="display:none;margin-bottom:14px;background:#f8fafc;padding:10px;border-radius:10px;border:1px solid #e2e8f0;">
@@ -149,16 +156,17 @@ export function renderVoiceStudioModal({ initialPreset = 'standard', initialConf
       if (liveMonitorOn && adapter) {
         liveMonitorOn = false;
         adapter.connectToSpeaker(false);
-        btnLive.textContent = '🎧 Nghe trực tiếp (Tai nghe)';
+        btnLive.textContent = '🔊 Nghe trực tiếp';
       }
       const processedStream = await ensurePipeline();
       recordedChunks = [];
-      const mime = MediaRecorder.isTypeSupported('audio/webm;codecs=opus') ? 'audio/webm;codecs=opus' : 'audio/webm';
-      recorder = new MediaRecorder(processedStream, { mimeType: mime });
+      if (typeof MediaRecorder === 'undefined') throw new Error('Trình duyệt này không hỗ trợ ghi âm (MediaRecorder).');
+      const mime = pickRecordingMime();
+      recorder = new MediaRecorder(processedStream, mime ? { mimeType: mime } : undefined);
       recorder.ondataavailable = (ev) => { if (ev.data.size > 0) recordedChunks.push(ev.data); };
       recorder.onstop = () => {
         if (recordedUrl) URL.revokeObjectURL(recordedUrl);
-        const blob = new Blob(recordedChunks, { type: mime });
+        const blob = new Blob(recordedChunks, { type: recorder.mimeType || mime || 'audio/webm' });
         recordedUrl = URL.createObjectURL(blob);
         audioEl.src = recordedUrl;
         playbackWrap.style.display = 'block';
@@ -180,7 +188,7 @@ export function renderVoiceStudioModal({ initialPreset = 'standard', initialConf
         }
       }, 1000);
     } catch (err) {
-      statusEl.textContent = `Không thể truy cập micro: ${err.message}`;
+      statusEl.textContent = `Không ghi âm được: ${err.message}`;
       btnRecord.disabled = false;
     }
   });
@@ -191,9 +199,9 @@ export function renderVoiceStudioModal({ initialPreset = 'standard', initialConf
       liveMonitorOn = !liveMonitorOn;
       adapter.connectToSpeaker(liveMonitorOn);
       btnLive.className = liveMonitorOn ? 'btn btn-danger' : 'btn btn-secondary';
-      btnLive.textContent = liveMonitorOn ? '⏹ Tắt nghe trực tiếp' : '🎧 Nghe trực tiếp (Tai nghe)';
+      btnLive.textContent = liveMonitorOn ? '⏹ Tắt nghe trực tiếp' : '🔊 Nghe trực tiếp';
       statusEl.textContent = liveMonitorOn
-        ? 'Đang bật nghe trực tiếp (đeo tai nghe để tránh hú/vọng). Kéo thanh trượt để nghe thay đổi tức thì.'
+        ? 'Đang nghe trực tiếp qua loa. Kéo thanh trượt để nghe thay đổi tức thì.'
         : 'Đã tắt nghe trực tiếp.';
     } catch (err) {
       statusEl.textContent = `Lỗi micro: ${err.message}`;
