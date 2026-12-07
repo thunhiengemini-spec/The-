@@ -150,6 +150,38 @@ export function renderVoiceStudioModal({ initialPreset = 'standard', initialConf
     });
   });
 
+  const TARGET_FEMALE_HZ = 215;
+
+  // Nghe ~1,5 giây giọng thật, đo cao độ rồi tự đặt cao độ/formant sao cho ra giọng nữ phù hợp.
+  async function autoTuneToFemale() {
+    statusEl.textContent = 'Đang phân tích giọng của bạn... hãy nói một câu tiếng Việt (1,5 giây)';
+    const samples = [];
+    const t0 = performance.now();
+    while (performance.now() - t0 < 1500) {
+      await new Promise((r) => setTimeout(r, 60));
+      const f0 = adapter.detectPitchHz();
+      if (f0) samples.push(f0);
+    }
+    if (samples.length < 4) {
+      statusEl.textContent = 'Chưa nghe rõ giọng nên dùng cấu hình hiện tại. Hãy nói to và gần micro hơn.';
+      return;
+    }
+    samples.sort((a, b) => a - b);
+    const f0 = samples[Math.floor(samples.length / 2)];
+    const semis = Math.min(12, Math.max(1.5, 12 * Math.log2(TARGET_FEMALE_HZ / f0)));
+    preset = 'custom';
+    config = {
+      pitchSemitones: Number(semis.toFixed(1)),
+      formantShift: Number(Math.min(1.5, 1.12 + 0.025 * semis).toFixed(2)),
+      highpassHz: f0 < 150 ? 200 : 170,
+      presenceDb: 4,
+    };
+    modalRoot.querySelectorAll('[data-preset]').forEach((b) => { b.className = 'btn btn-sm btn-secondary'; });
+    syncSliders();
+    statusEl.textContent = `Giọng gốc ~${Math.round(f0)} Hz, đã tự chỉnh +${config.pitchSemitones} bán cung cho giọng nữ.`;
+    await new Promise((r) => setTimeout(r, 400));
+  }
+
   btnRecord.addEventListener('click', async () => {
     try {
       btnRecord.disabled = true;
@@ -159,6 +191,7 @@ export function renderVoiceStudioModal({ initialPreset = 'standard', initialConf
         btnLive.textContent = '🔊 Nghe trực tiếp';
       }
       const processedStream = await ensurePipeline();
+      await autoTuneToFemale();
       recordedChunks = [];
       if (typeof MediaRecorder === 'undefined') throw new Error('Trình duyệt này không hỗ trợ ghi âm (MediaRecorder).');
       const mime = pickRecordingMime();
