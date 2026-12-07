@@ -73,6 +73,7 @@ export function renderVoiceStudioModal({ initialPreset = 'standard', initialConf
 
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
           <button class="btn btn-primary" id="vs-record-5s">🎙 Ghi thử 5 giây &amp; Nghe lại</button>
+          <button class="btn btn-secondary" id="vs-gemini-test">🤖 Thử giọng Gemini</button>
           <button class="btn btn-secondary" id="vs-live-toggle">🔊 Nghe trực tiếp</button>
         </div>
 
@@ -95,6 +96,7 @@ export function renderVoiceStudioModal({ initialPreset = 'standard', initialConf
   const playbackWrap = modalRoot.querySelector('#vs-playback-wrap');
   const btnRecord = modalRoot.querySelector('#vs-record-5s');
   const btnLive = modalRoot.querySelector('#vs-live-toggle');
+  const btnGemini = modalRoot.querySelector('#vs-gemini-test');
 
   async function ensurePipeline() {
     if (adapter && micStream) return adapter.destinationNode.stream;
@@ -222,6 +224,57 @@ export function renderVoiceStudioModal({ initialPreset = 'standard', initialConf
       }, 1000);
     } catch (err) {
       statusEl.textContent = `Không ghi âm được: ${err.message}`;
+      btnRecord.disabled = false;
+    }
+  });
+
+  // Thử giọng nữ Gemini: nói ~5 giây, chờ Gemini đọc lại, rồi phát lại bản thu giọng nữ.
+  btnGemini.addEventListener('click', async () => {
+    let gem = null;
+    try {
+      btnGemini.disabled = true;
+      btnRecord.disabled = true;
+      statusEl.textContent = 'Đang kết nối Gemini...';
+      if (!micStream) {
+        micStream = await navigator.mediaDevices.getUserMedia({
+          audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+          video: false,
+        });
+      }
+      const { GeminiRelayAdapter } = await import('./gemini-relay-adapter.js');
+      gem = new GeminiRelayAdapter();
+      const outStream = await gem.attachStream(micStream);
+      const mime = pickRecordingMime();
+      const chunks = [];
+      const rec = new MediaRecorder(outStream, mime ? { mimeType: mime } : undefined);
+      rec.ondataavailable = (ev) => { if (ev.data.size > 0) chunks.push(ev.data); };
+      const done = new Promise((resolve) => { rec.onstop = resolve; });
+      rec.start();
+      let left = 10;
+      statusEl.textContent = `Hãy nói một câu tiếng Việt, Gemini sẽ đọc lại bằng giọng nữ... (${left}s)`;
+      await new Promise((resolve) => {
+        const t = setInterval(() => {
+          left -= 1;
+          statusEl.textContent = left > 5
+            ? `Hãy nói một câu tiếng Việt, Gemini sẽ đọc lại bằng giọng nữ... (${left}s)`
+            : `Đang chờ Gemini đọc lại... (${left}s)`;
+          if (left <= 0) { clearInterval(t); resolve(); }
+        }, 1000);
+      });
+      rec.stop();
+      await done;
+      const blob = new Blob(chunks, { type: rec.mimeType || mime || 'audio/webm' });
+      if (recordedUrl) URL.revokeObjectURL(recordedUrl);
+      recordedUrl = URL.createObjectURL(blob);
+      audioEl.src = recordedUrl;
+      playbackWrap.style.display = 'block';
+      audioEl.play().catch(() => {});
+      statusEl.textContent = 'Đang phát giọng nữ do Gemini đọc lại. Nếu im lặng hoặc sai lời, Gemini chưa hoạt động tốt với giọng bạn.';
+    } catch (err) {
+      statusEl.textContent = `Gemini lỗi: ${err.message}`;
+    } finally {
+      if (gem) await gem.destroy();
+      btnGemini.disabled = false;
       btnRecord.disabled = false;
     }
   });
