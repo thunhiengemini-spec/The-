@@ -28,7 +28,7 @@ export function mountCallOverlay(state) {
           <div class="call-timer" id="call-timer-val">${call.connectedAt ? formatDuration((Date.now() - call.connectedAt) / 1000) : '00:00'}</div>
           ${
             canUseAiVoice && call.aiVoiceEnabled
-              ? `<div style="margin-top:8px;font-size:13px;color:#93c5fd;">AI Voice: ĐANG BẬT (Giọng nữ — đã chặn giọng gốc)</div>`
+              ? `<div style="margin-top:8px;font-size:13px;color:#93c5fd;">AI Voice: ĐANG BẬT (${callManager.aiVoiceEngine === 'gemini' ? 'Giọng nữ Gemini' : 'Giọng nữ chỉnh nhanh'} — đã chặn giọng gốc)</div>`
               : ''
           }
         </div>
@@ -51,6 +51,16 @@ export function mountCallOverlay(state) {
                   <button class="call-btn ${call.aiVoiceEnabled ? 'active' : ''}" id="btn-call-aivoice">
                     ✨
                     <span>${call.aiVoiceEnabled ? 'AI: BẬT' : 'AI: TẮT'}</span>
+                  </button>
+                `
+                  : ''
+              }
+              ${
+                canUseAiVoice
+                  ? `
+                  <button class="call-btn" id="btn-call-engine">
+                    🎚
+                    <span>${callManager.aiVoiceEngine === 'gemini' ? 'Gemini' : 'Nhanh'}</span>
                   </button>
                 `
                   : ''
@@ -80,6 +90,9 @@ export function mountCallOverlay(state) {
     });
     root.querySelector('#btn-call-mute')?.addEventListener('click', () => {
       callManager.toggleMute();
+    });
+    root.querySelector('#btn-call-engine')?.addEventListener('click', () => {
+      callManager.toggleAiVoiceEngine().catch((e) => showToast(`Gemini lỗi, đã quay về giọng nhanh: ${e.message}`, 'error'));
     });
     root.querySelector('#btn-call-aivoice')?.addEventListener('click', () => {
       callManager.toggleAiVoice().catch((e) => showToast(e.message, 'error'));

@@ -15,6 +15,7 @@ export class CallManager {
     this.rawMicStream = null;
     this.publishedAudioTrack = null;
     this.aiVoiceAdapter = null;
+    this.aiVoiceEngine = localStorage.getItem('aiVoiceEngine') === 'local' ? 'local' : 'gemini';
     this.remoteAudioEls = [];
     this.listeners = new Set();
     this.currentUser = null;
@@ -197,7 +198,7 @@ export class CallManager {
 
     let trackToSend;
     if (useAiVoice && this.currentUser?.canUseAiVoice) {
-      this.aiVoiceAdapter = await createAuthorizedAiVoiceAdapter(this.currentUser, 'call', this.activeCall?.id);
+      this.aiVoiceAdapter = await createAuthorizedAiVoiceAdapter(this.currentUser, 'call', this.activeCall?.id, this.aiVoiceEngine);
       const processedStream = await this.aiVoiceAdapter.attachStream(this.rawMicStream);
       trackToSend = processedStream.getAudioTracks()[0];
     } else {
@@ -223,6 +224,24 @@ export class CallManager {
     this.notify();
   }
 
+  async toggleAiVoiceEngine() {
+    this.aiVoiceEngine = this.aiVoiceEngine === 'gemini' ? 'local' : 'gemini';
+    localStorage.setItem('aiVoiceEngine', this.aiVoiceEngine);
+    if (this.activeCall?.aiVoiceEnabled) {
+      try {
+        await this.publishCurrentAudioTrack(true);
+      } catch (err) {
+        // Gemini lỗi thì quay về giọng chỉnh nhanh để cuộc gọi không bị câm
+        this.aiVoiceEngine = 'local';
+        localStorage.setItem('aiVoiceEngine', 'local');
+        await this.publishCurrentAudioTrack(true);
+        this.notify();
+        throw err;
+      }
+    }
+    this.notify();
+  }
+
   async toggleAiVoice() {
     if (!this.activeCall) return;
     if (!this.currentUser?.canUseAiVoice) {
@@ -231,7 +250,20 @@ export class CallManager {
     const nextState = !this.activeCall.aiVoiceEnabled;
     // Bắt buộc xác thực lại quyền phía backend trước khi bật/tắt
     await api.authorizeAiVoiceSession({ mode: 'call', callId: this.activeCall.id, enabled: nextState });
-    await this.publishCurrentAudioTrack(nextState);
+    try {
+      await this.publishCurrentAudioTrack(nextState);
+    } catch (err) {
+      if (nextState && this.aiVoiceEngine === 'gemini') {
+        // Gemini lỗi: quay về giọng chỉnh nhanh để cuộc gọi không bị câm
+        this.aiVoiceEngine = 'local';
+        localStorage.setItem('aiVoiceEngine', 'local');
+        await this.publishCurrentAudioTrack(true);
+        this.activeCall.aiVoiceEnabled = true;
+        this.notify();
+        throw new Error(`Gemini lỗi (${err.message}). Đã chuyển sang giọng nhanh.`);
+      }
+      throw err;
+    }
     this.activeCall.aiVoiceEnabled = nextState;
     this.notify();
   }
